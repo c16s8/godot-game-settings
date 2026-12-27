@@ -69,7 +69,7 @@ static func serialize_event(event: InputEvent) -> Array:
 	if event is InputEventJoypadMotion:
 		type = InputType.JOYPAD_MOTION
 		id = event.axis
-		axis_dir = event.axis_value
+		axis_dir = int(signf(event.axis_value))
 
 	return [type, id, axis_dir]
 
@@ -139,8 +139,8 @@ static func event_get_text(event: InputEvent) -> String:
 	if event is InputEventJoypadMotion:
 		var layout: String = _joypad_get_device_layout(event)
 		var property: String = "%s_axis"%[layout]
-		var axis_direction: AxisDirection = _event_get_axis_direction(event)
-		text = db.get(property)[axis_direction]
+		var axis_direction: int = _event_get_axis_direction(event)
+		text = db.get(property).get(axis_direction, text)
 
 	return text
 
@@ -162,8 +162,8 @@ static func event_get_glyph(event: InputEvent) -> Texture2D:
 	if event is InputEventJoypadMotion:
 		var layout: String = _joypad_get_device_layout(event)
 		var property: String = "%s_axis"%[layout]
-		var axis_direction: AxisDirection = _event_get_axis_direction(event)
-		glyph = db.get(property)[axis_direction]
+		var axis_direction: int = _event_get_axis_direction(event)
+		glyph = db.get(property).get(axis_direction)
 
 	return glyph
 
@@ -185,9 +185,9 @@ static func _event_get_modifiers_string(event: InputEventWithModifiers) -> Strin
 		return "+".join(modifiers) + "+"
 
 
-static func _event_get_axis_direction(event: InputEventJoypadMotion) -> AxisDirection:
-	var axis_direction: int = sign(event.axis_value)
-	return _AXIS_TO_DIRECTION[event.axis][axis_direction]
+static func _event_get_axis_direction(event: InputEventJoypadMotion) -> int:
+	var axis_direction: int = int(signf(event.axis_value))
+	return _AXIS_TO_DIRECTION.get(event.axis, {}).get(axis_direction, -1)
 
 
 static func _joypad_get_device_layout(event: InputEvent) -> String:
